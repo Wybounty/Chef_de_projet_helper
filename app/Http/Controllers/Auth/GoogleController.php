@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Http\Request;
 
 class GoogleController extends Controller
 {
@@ -16,8 +17,15 @@ class GoogleController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback()
+    public function callback(Request $request)
     {
+
+        if ($request->has('error')) {
+            return redirect()
+                ->route('login')
+                ->with('error', 'La connexion avec Google a été annulée.');
+        }
+
         $googleUser = Socialite::driver('google')->stateless()->user();
 
         // 1. Recherche par Google ID
@@ -48,6 +56,7 @@ class GoogleController extends Controller
             'email' => $googleUser->email,
             'google_id' => $googleUser->id,
             'password' => Hash::make(Str::random(32)),
+            'email_verified_at' => now(),
         ]);
 
         Auth::login($user);
