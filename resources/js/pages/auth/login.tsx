@@ -24,6 +24,10 @@ export default function Login({ status, canResetPassword }: Props) {
 
             <PasskeyVerify />
 
+            <a href="/auth/google">
+                Se connecter avec Google
+            </a>
+
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
